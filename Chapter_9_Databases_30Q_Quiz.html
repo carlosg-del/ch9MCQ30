@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 9 – Databases | IGCSE Computer Science</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#d9e0ea;--paper:#f4f6fa;--blue:#2457a7;--blue2:#eaf1ff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#172b4d;color:white;padding:28px 20px}header .wrap,main{max-width:900px;margin:auto}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.76rem;color:#c8d8f5;font-weight:700}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:7px 0}
+header p{margin:8px 0 0;color:#dce6f6}
+main{padding:22px 16px 60px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.progress-wrap{height:8px;background:#e0e6ef;border-radius:20px;overflow:hidden;margin:10px 0 18px}
+#progress{height:100%;width:0;background:var(--blue);transition:width .2s}
+.panel,.question{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #17203308}
+.panel h2{font-size:1.05rem;margin:0 0 8px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.stat strong{color:var(--ink)}
+.question{padding:22px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.qnum{font-weight:800;color:var(--blue)}
+.topic{font-size:.78rem;color:#475467;background:#f0f3f8;border-radius:20px;padding:4px 10px}
+.prompt{font-size:1.08rem;font-weight:650;margin:0 0 16px}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#8aa8dc;background:#f8faff}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option.selected{border-color:var(--blue);background:var(--blue2)}
+.option.correct{border-color:#42a879;background:#edfaf3}
+.option.incorrect{border-color:#e58b83;background:#fff1f0}
+.feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:9px;font-size:.94rem}
+.feedback.show{display:block}.feedback.good{background:#edfaf3;color:#135c3a}.feedback.bad{background:#fff1f0;color:#8e2018}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:9px;padding:11px 17px;font-weight:700;font-size:.95rem;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e9edf4;color:#24324a}.primary:disabled{opacity:.45;cursor:not-allowed}
+#results{display:none}.result-score{font-size:2.2rem;font-weight:800;color:var(--blue)}
+.review-item{border-top:1px solid var(--line);padding:12px 0}.review-item strong{display:block}
+.small{color:var(--muted);font-size:.88rem}
+@media print{body{background:white}header{background:white;color:black;padding:10px 0}header p,.kicker{color:#333}.controls,.progress-wrap,.topline button{display:none!important}.panel,.question{box-shadow:none;break-inside:avoid}.feedback{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">Cambridge IGCSE Computer Science · Chapter quiz</div><h1>Chapter 9: Databases</h1><p>30 exam-style multiple-choice questions · based on the Chapter 9 textbook content and exam-style question themes</p></div></header>
+<main>
+<section class="panel">
+<h2>How to use this quiz</h2>
+<p>Choose the <b>best answer</b> for each question. The distractors are designed around common misunderstandings, so read the wording and units carefully. Submit when you have answered all 30 questions to see your score and explanations.</p>
+<div class="stats"><span class="stat">Questions: <strong>30</strong></span><span class="stat">Suggested time: <strong>30–40 minutes</strong></span><span class="stat">Scoring: <strong>1 mark each</strong></span></div>
+</section>
+<div class="topline"><div><b id="counter">Question 1 of 30</b> <span class="small" id="answered">· 0 answered</span></div><button class="secondary" onclick="window.print()">Print</button></div>
+<div class="progress-wrap"><div id="progress"></div></div>
+<div id="quiz"></div>
+<div class="controls"><button class="secondary" id="prev">Previous</button><button class="primary" id="next">Next question</button><button class="primary" id="submit" style="display:none">Submit quiz</button></div>
+<section class="panel" id="results">
+<h2>Quiz results</h2><div class="result-score" id="score"></div><p id="comment"></p>
+<div class="controls"><button class="primary" onclick="sendReport()">Submit performance report by email</button><button class="secondary" onclick="restart()">Try again</button><button class="secondary" onclick="window.print()">Print results</button></div><p class="small">The email will open in Gmail with your score and answer-by-answer report ready to send.</p>
+<h2>Answer review</h2><div id="review"></div>
+</section>
+</main>
+<script>
+const questions = [{"topic": "Database structure", "q": "What is a database?", "opts": ["A structured collection of data that allows information to be stored and retrieved to meet users' needs", "A program that converts a high-level language into machine code before the program is executed on a computer", "A collection of unrelated files stored in a folder", "A device used to connect computers in a network"], "a": 0, "why": "A database is a structured collection of data from which people can extract information to meet their needs."}, {"topic": "Single-table databases", "q": "Which statement describes a single-table database?", "opts": ["It contains exactly one record", "It contains one table", "It contains only one field", "It must store only numerical data"], "a": 1, "why": "The chapter focuses on single-table databases, which contain one table."}, {"topic": "Tables, records and fields", "q": "A school database contains a table of student details. What does one record represent?", "opts": ["One column heading in the table in the table being queried", "The entire database application", "One complete set of fields describing one student", "One data type used by the table"], "a": 2, "why": "A record is a collection of fields describing one item, person or event."}, {"topic": "Tables, records and fields", "q": "In a database table, what is a field?", "opts": ["A complete row containing details about one person in the table being queried", "A separate database containing several tables", "A command that sorts records alphabetically", "A single item of data recorded for each record, represented as a column"], "a": 3, "why": "Fields represent individual pieces of information and are arranged as columns."}, {"topic": "Tables, records and fields", "q": "A table contains 18 student records and 7 fields. How many rows of data does it contain, excluding headings?", "opts": ["18", "7", "25", "126"], "a": 0, "why": "Each record is a row, so 18 records means 18 data rows."}, {"topic": "Data types", "q": "Which data type is most suitable for storing a student's family name?", "opts": ["INTEGER", "TEXT / alphanumeric", "BOOLEAN", "REAL"], "a": 1, "why": "A family name contains text and is stored using a text/alphanumeric data type."}, {"topic": "Data types", "q": "A database stores a single-letter gender code such as 'M' or 'F'. Which data type is most suitable?", "opts": ["REAL", "DATE/TIME in the table being queried", "CHARACTER", "INTEGER"], "a": 2, "why": "CHARACTER is used for a single character."}, {"topic": "Data types", "q": "Which data type is most suitable for a field that stores whether a library book has been returned?", "opts": ["TEXT / alphanumeric", "REAL", "DATE/TIME", "BOOLEAN"], "a": 3, "why": "A Boolean field stores one of two logical values, such as TRUE or FALSE."}, {"topic": "Data types", "q": "A bicycle price is stored as 309.50. Which data type is most suitable?", "opts": ["REAL", "INTEGER", "CHARACTER", "BOOLEAN"], "a": 0, "why": "REAL stores numbers that may include a fractional or decimal part."}, {"topic": "Data types", "q": "Which field would most appropriately use the DATE/TIME data type?", "opts": ["Number of books borrowed", "Date of admission to school", "Student's email address", "Whether a student i"], "a": 1, "why": "A date of admission is a date value, so DATE/TIME is suitable."}, {"topic": "Validation", "q": "What is the main purpose of validation in a database?", "opts": ["To prove that the data entered is definitely correct in the table being queried", "To create a unique primary key automatically", "To check that input data is reasonable and follows specified rules", "To sort all records into alphabetical order"], "a": 2, "why": "Validation checks that data meets rules, but it cannot guarantee that the data is correct."}, {"topic": "Validation", "q": "A field must contain a value before a record can be saved. Which validation check is being used?", "opts": ["Range check", "Length check in the table being queried", "Format check", "Presence check"], "a": 3, "why": "A presence check ensures that a value has been entered."}, {"topic": "Validation", "q": "A student ID must contain exactly eight characters. Which validation check is most directly appropriate?", "opts": ["Length check", "Range check", "Type check", "Presence check"], "a": 0, "why": "A length check ensures that the number of characters is exactly as required."}, {"topic": "Validation", "q": "A hospital ward number must be an integer from 1 to 10 inclusive. Which validation rule is most suitable?", "opts": ["A presence check only", "A range check from 1 to 10", "A format check for", "A length check of"], "a": 1, "why": "A range check restricts the value to the permitted interval."}, {"topic": "Validation", "q": "A product code must start with 'BY' followed by five digits. Which check would best enforce this pattern?", "opts": ["Presence check", "Range check", "Format check", "Type check"], "a": 2, "why": "A format check verifies that data follows a required pattern."}, {"topic": "Primary keys", "q": "What is the purpose of a primary key in a database table?", "opts": ["To sort records into alphabetical order", "To store the longest field value", "To indicate which records contain errors", "To uniquely identify each record"], "a": 3, "why": "A primary key contains values that are never repeated and uniquely identify records."}, {"topic": "Primary keys", "q": "A patient table contains first name, family name, date of birth and consultant. Why might none of these fields be suitable as a primary key?", "opts": ["Their values could be repeated for different patients", "They cannot be stored as text", "They must contain decimal values in the table being queried", "They are all Boolean data types"], "a": 0, "why": "These fields may contain the same value in more than one record, so they cannot reliably identify each patient."}, {"topic": "Primary keys", "q": "Which field is the best choice for a primary key in a bicycle stock table?", "opts": ["Frame colour", "Model number, provided every model has a unique number", "Description", "Price"], "a": 1, "why": "A unique model number can identify each bicycle model; colours, descriptions and prices may repeat."}, {"topic": "SQL", "q": "Which SQL command identifies the fields (columns) to be displayed in a query?", "opts": ["FROM", "WHERE", "SELECT", "ORDER BY"], "a": 2, "why": "SELECT specifies which fields are returned by the query."}, {"topic": "SQL", "q": "What is the purpose of the FROM statement in an SQL query?", "opts": ["It sorts the returned records", "It selects records matching a condition", "It calculates the total of a numeric field", "It specifies the table to be used"], "a": 3, "why": "FROM identifies the table from which the data is retrieved."}, {"topic": "SQL", "q": "Which SQL statement restricts the records returned to those matching a condition?", "opts": ["WHERE", "ORDER BY", "SUM", "SELECT *"], "a": 0, "why": "WHERE applies a condition so only matching records are included."}, {"topic": "SQL", "q": "What does SELECT * request?", "opts": ["Only the primary key field", "All fields (columns) from the selected table", "Only records containing text", "The total of every numeric field"], "a": 1, "why": "The asterisk means all fields should be displayed."}, {"topic": "SQL conditions", "q": "Which condition selects records where the value of WardNumber is not 6?", "opts": ["WHERE WardNumber = 6", "WHERE WardNumber NOT 6", "WHERE WardNumber <> 6", "WHERE WardNumber > 6 AND < 6"], "a": 2, "why": "The not-equal operator <> selects values different from 6."}, {"topic": "SQL conditions", "q": "A query must return students in class '10A' OR class '10B'. Which logical operator is required?", "opts": ["AND", "NOT", "IN", "OR"], "a": 3, "why": "OR allows records matching either of the stated conditions."}, {"topic": "SQL conditions", "q": "A query must return bicycles that are black AND have a wheel size of 700 mm. What does AND require?", "opts": ["Both conditions to be true", "At least one of the conditions to be true", "Neither condition to be true", "The records to be sorted by both fields"], "a": 0, "why": "AND selects records only when both conditions are true."}, {"topic": "SQL conditions", "q": "Which SQL operator can be used to test whether a field matches one of several specified values?", "opts": ["SUM", "IN", "ORDER BY", "COUNT"], "a": 1, "why": "IN allows a condition to match one value from a specified list."}, {"topic": "SQL sorting", "q": "What is the effect of ORDER BY FamilyName in an SQL query?", "opts": ["It filters out records with repeated family names in the table being queried", "It counts the number of different family names", "It sorts the results by family name in ascending order by default", "It changes the family names stored in the table"], "a": 2, "why": "ORDER BY sorts the returned records; ascending order is the default."}, {"topic": "SQL sorting", "q": "Which clause sorts results in reverse alphabetical or descending numerical order?", "opts": ["ORDER BY Price", "ORDER BY Price ASC in the table being queried", "WHERE Price DESC", "ORDER BY Price DESC"], "a": 3, "why": "DESC specifies descending order."}, {"topic": "SQL calculations", "q": "What does SELECT COUNT(...) calculate?", "opts": ["The number of records matching the query's criteria", "The total of the numeric values in a field in the table being queried", "The average value in a field", "The number of fields in the table"], "a": 0, "why": "COUNT returns a count of records for the specified field, subject to any WHERE condition."}, {"topic": "SQL calculations", "q": "A database stores the number of badges earned by each cub. Which SQL function returns the total number of badges across the selected records?", "opts": ["COUNT(Ba", "SUM(Badges)", "ORDER BY", "SELECT B"], "a": 1, "why": "SUM adds the values in a numeric field."}];
+let order = questions.map((_,i)=>i), current=0, answers={}, submitted=false;
+function shuffleOptions(q){
+  const items=q.opts.map((t,i)=>({text:t,correct:i===q.a}));
+  // A deterministic per-question rotation gives a varied, balanced answer position.
+  const shift=0;
+  return items.slice(shift).concat(items.slice(0,shift));
+}
+function render(){
+ const q=questions[order[current]]; q.index=order[current];
+ document.getElementById('counter').textContent=`Question ${current+1} of ${questions.length}`;
+ document.getElementById('answered').textContent=`· ${Object.keys(answers).length} answered`;
+ document.getElementById('progress').style.width=`${(Object.keys(answers).length/questions.length)*100}%`;
+ const opts=shuffleOptions(q);
+ const letters=['A','B','C','D'];
+ document.getElementById('quiz').innerHTML=`<section class="question"><div class="qhead"><span class="qnum">QUESTION ${current+1}</span><span class="topic">${q.topic}</span></div><p class="prompt">${q.q}</p><div class="options">${opts.map((o,i)=>`<label class="option ${answers[order[current]]===o.text?'selected':''}"><input type="radio" name="answer" value="${esc(o.text)}" ${answers[order[current]]===o.text?'checked':''}><span><b>${letters[i]}.</b> ${esc(o.text)}</span></label>`).join('')}</div></section>`;
+ document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[order[current]]=e.target.value;render()}));
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').style.display=current===questions.length-1?'none':'inline-block';
+ document.getElementById('submit').style.display=current===questions.length-1?'inline-block':'none';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;render()}};
+document.getElementById('next').onclick=()=>{if(current<questions.length-1){current++;render()}};
+document.getElementById('submit').onclick=()=>{
+ if(Object.keys(answers).length<questions.length){if(!confirm(`You have answered ${Object.keys(answers).length} of ${questions.length}. Submit anyway?`))return;}
+ submitted=true;showResults();
+};
+function showResults(){
+ let score=0; const review=[];
+ questions.forEach((q,i)=>{
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct)score++;
+   review.push(`<div class="review-item"><strong>${i+1}. ${esc(q.q)}</strong><div class="small">Your answer: ${chosen?esc(chosen):'Not answered'}</div><div class="small">Correct answer: <b>${esc(correct)}</b></div><p>${esc(q.why)}</p></div>`);
+ });
+ document.getElementById('quiz').style.display='none';
+ document.querySelector('.controls').style.display='none';
+ document.querySelector('.topline').style.display='none';
+ document.querySelector('.progress-wrap').style.display='none';
+ document.getElementById('results').style.display='block';
+ document.getElementById('score').textContent=`${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+ document.getElementById('comment').textContent=score>=26?'Excellent work. You have a very secure grasp of this chapter.':score>=22?'Strong result. Review the explanations for the questions you missed.':score>=17?'A sound start, but revisit the topics where you lost marks before attempting the quiz again.':'Use the answer explanations to identify gaps, then revise the chapter and try again.';
+ document.getElementById('review').innerHTML=review.join('');
+}
+function sendReport(){
+ const total=questions.length;
+ let score=0;
+ const topicTotals={}, topicCorrect={};
+ const lines=[];
+ questions.forEach((q,i)=>{
+   const topic=q.topic;
+   topicTotals[topic]=(topicTotals[topic]||0)+1;
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct){score++;topicCorrect[topic]=(topicCorrect[topic]||0)+1;}
+   lines.push(`${i+1}. ${q.topic}\nYour answer: ${chosen||"Not answered"}\nCorrect answer: ${correct}\n${chosen===correct?"Result: Correct":"Result: Incorrect / unanswered"}\n`);
+ });
+ const pct=Math.round(score/total*100);
+ const topicLines=Object.keys(topicTotals).map(t=>`${t}: ${topicCorrect[t]||0}/${topicTotals[t]}`).join("\n");
+ const body=[
+   "Chapter 9: Databases – Quiz Performance Report",
+   `Date: ${new Date().toLocaleString()}`,
+   `Score: ${score}/${total} (${pct}%)`,
+   "",
+   "TOPIC BREAKDOWN",
+   topicLines,
+   "",
+   "QUESTION-BY--QUESTION REPORT",
+   ...lines,
+   "Generated by the Chapter 9 IGCSE Computer Science quiz."
+ ].join("\n");
+ const subject=`IGCSE Computer Science Chapter 9 Quiz – ${score}/${total} (${pct}%)`;
+ const url="https://mail.google.com/mail/?view=cm&fs=1&to=carlosg%40sunwayeducation.info&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ window.open(url,"_blank","noopener");
+}
+function restart(){answers={};current=0;submitted=false;document.getElementById('results').style.display='none';document.getElementById('quiz').style.display='block';document.querySelector('.controls').style.display='flex';document.querySelector('.topline').style.display='flex';document.querySelector('.progress-wrap').style.display='block';render();window.scrollTo(0,0);}
+render();
+</script>
+</body></html>
